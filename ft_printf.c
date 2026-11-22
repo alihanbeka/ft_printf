@@ -1,5 +1,24 @@
 #include "ft_printf.h"
 
+static int	ft_conversion(char c, va_list *args)
+{
+	if (c == 'c')
+		return (ft_print_char((char)va_arg(*args, int)));
+	else if (c == 's')
+		return (ft_print_str(va_arg(*args, char *)));
+	else if (c == 'd' || c == 'i')
+		return (ft_print_nbr(va_arg(*args, int)));
+	else if (c == 'u')
+		return (ft_print_unsigned(va_arg(*args, unsigned int)));
+	else if (c == 'x' || c == 'X')
+		return (ft_print_hex(va_arg(*args, unsigned int), c));
+	else if (c == 'p')
+		return (ft_print_ptr(va_arg(*args, void *)));
+	else if (c == '%')
+		return (ft_print_char('%'));
+	return (0);
+}
+
 int	ft_printf(const char *format, ...)
 {
 	va_list	args;
@@ -13,21 +32,7 @@ int	ft_printf(const char *format, ...)
 	{
 		if (format[i] == '%')
 		{
-			if (format[i + 1] == 'c')
-				count += ft_print_char((char)va_arg(args, int));
-			else if (format[i + 1] == 's')
-				count += ft_print_str(va_arg(args, char *));
-			else if (format[i + 1] == 'd' || format[i + 1] == 'i')
-				count += ft_print_nbr(va_arg(args, int));
-			else if (format[i + 1] == 'u')
-				count += ft_print_unsigned(va_arg(args, unsigned int));
-			else if (format[i + 1] == 'x' || format[i + 1] == 'X')
-				count += ft_print_hex(va_arg(args, unsigned int),
-						format[i + 1]);
-			else if (format[i + 1] == 'p')
-				count += ft_print_ptr(va_arg(args, void *));
-			else if (format[i + 1] == '%')
-				count += ft_print_char('%');
+			count += ft_conversion(format[i + 1], &args);
 			i++;
 		}
 		else
