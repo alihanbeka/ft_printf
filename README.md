@@ -11,40 +11,58 @@ The project introduces variadic functions in C and focuses on handling a variabl
 The implemented function has the following prototype:
 
 ```c
-int	ft_printf(const char *format, ...);
+int ft_printf(const char *format, ...);
 ```
 
-The mandatory conversions implemented are:
+### Supported Conversions
 
-- `%c` - prints a single character
-- `%s` - prints a string
-- `%p` - prints a pointer address in hexadecimal format
-- `%d` - prints a signed decimal integer
-- `%i` - prints a signed decimal integer
-- `%u` - prints an unsigned decimal integer
-- `%x` - prints a hexadecimal number using lowercase letters
-- `%X` - prints a hexadecimal number using uppercase letters
-- `%%` - prints a percent sign
+| Conversion | Description |
+|------------|-------------|
+| `%c` | Prints a single character |
+| `%s` | Prints a string |
+| `%p` | Prints a pointer address in hexadecimal format |
+| `%d` | Prints a signed decimal integer |
+| `%i` | Prints a signed decimal integer |
+| `%u` | Prints an unsigned decimal integer |
+| `%x` | Prints a hexadecimal number in lowercase |
+| `%X` | Prints a hexadecimal number in uppercase |
+| `%%` | Prints a percent sign |
 
-The function returns the total number of characters written.
+The function returns the total number of characters printed during successful output.
 
 ## Implementation
 
 The format string is processed character by character.
 
-When a normal character is found, it is written directly to the standard output.
+When a normal character is found, it is written directly to the standard output using `write()`.
 
 When a `%` character is found, the next character determines which conversion must be performed.
 
 Arguments are retrieved from the variadic argument list using `va_arg`.
 
-Numbers are printed using recursive functions. For decimal numbers, division and modulo operations with base 10 are used. For hexadecimal numbers, the same approach is used with base 16.
+Numbers are printed using recursive functions. Decimal numbers are processed using division and modulo operations with base 10, while hexadecimal numbers use base 16.
 
-Pointer addresses are converted to `unsigned long` and printed in lowercase hexadecimal format with the `0x` prefix.
+Pointer addresses are converted to `unsigned long` and printed in lowercase hexadecimal format with the `0x` prefix. A NULL pointer is printed as `(nil)`.
 
-Each helper function returns the number of characters it writes. These values are accumulated by `ft_printf()` so that the final return value matches the behavior of the standard `printf()` function.
+Each helper function returns a character count, which is accumulated by `ft_printf()` to calculate the final return value.
 
-## Compilation
+### Algorithm and Data Structure Choices
+
+The format string is processed sequentially because each character and conversion must be handled in the correct order. This approach keeps the implementation simple and avoids unnecessary processing.
+
+Recursion is used for decimal and hexadecimal numbers because it allows digits to be printed in the correct order without requiring an additional array or output buffer.
+
+The `va_list` type is used to access variable arguments sequentially. Its address is passed to the conversion function so that the original argument list can be advanced correctly.
+
+No additional data structures, such as linked lists or custom structures, are required because each argument is processed immediately.
+
+Separate helper functions are used for different conversions to keep the code modular, readable, and easy to maintain.
+
+Unlike the standard `printf()`, this implementation does not use standard I/O buffering and writes directly to the standard output using `write()`.
+
+## Instructions
+
+### Compilation
 
 Compile the project using:
 
@@ -52,49 +70,57 @@ Compile the project using:
 make
 ```
 
-This creates:
+This creates the static library:
 
 ```text
 libftprintf.a
 ```
 
-The available Makefile rules are:
+The project is compiled using:
 
-```bash
-make
-make all
-make clean
-make fclean
-make re
+```text
+-Wall -Wextra -Werror
 ```
 
-To compile a test program using the library:
+### Makefile Rules
+
+| Command | Description |
+|---------|-------------|
+| `make` | Compiles the project |
+| `make all` | Creates the static library |
+| `make clean` | Removes object files |
+| `make fclean` | Removes object files and the static library |
+| `make re` | Recompiles the project |
+
+### Usage
+
+Create a test file named `main.c` and include the `ft_printf.h` header.
+
+```c
+#include "ft_printf.h"
+
+int main(void)
+{
+    ft_printf("Hello %s!\n", "42");
+    ft_printf("Number: %d\n", -42);
+    ft_printf("Hex: %x\n", 255);
+    return (0);
+}
+```
+
+Compile the test program using the library:
 
 ```bash
 cc -Wall -Wextra -Werror main.c -L. -lftprintf -o test
 ```
 
-Then run:
+Run the program:
 
 ```bash
 ./test
 ```
 
-## Example
-
-```c
-#include "ft_printf.h"
-
-int	main(void)
-{
-	ft_printf("Hello %s!\n", "42");
-	ft_printf("Number: %d\n", -42);
-	ft_printf("Hex: %x\n", 255);
-	return (0);
-}
-```
-
-Example output:
+Expected output:
 
 ```text
 Hello 42!
@@ -104,7 +130,7 @@ Hex: ff
 
 ## Resources
 
-Resources used while working on the project include:
+The following resources were used as references during the project:
 
 - The official 42 ft_printf subject
 - C documentation for variadic functions
@@ -112,6 +138,18 @@ Resources used while working on the project include:
 - Documentation for the `write()` system call
 - The C standard library `printf()` function for behavioral comparison
 
-AI tools were used as a learning aid to explain variadic functions, recursion, hexadecimal conversion, pointer formatting, edge cases, Makefile structure, and to review the implementation during development.
+### AI Usage
 
-The implementation itself was developed incrementally while testing each conversion and comparing its behavior with the standard `printf()` function.
+AI tools were used as a learning and development aid during the project.
+
+They were used to assist with:
+
+- Understanding variadic functions and argument handling.
+- Understanding recursion and number conversions.
+- Understanding hexadecimal and pointer formatting.
+- Reviewing the Makefile structure.
+- Identifying potential edge cases.
+- Reviewing the implementation and preparing test examples.
+- Reviewing and improving the README documentation.
+
+The implementation was developed incrementally while testing individual conversions and comparing their behavior with the standard `printf()` function.
