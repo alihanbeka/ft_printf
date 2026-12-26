@@ -16,28 +16,35 @@ static int	ft_conversion(char c, va_list *args)
 		return (ft_print_ptr(va_arg(*args, void *)));
 	else if (c == '%')
 		return (ft_print_char('%'));
-	return (0);
+	ft_print_char('%');
+	ft_print_char(c);
+	return (2);
 }
 
 int	ft_printf(const char *format, ...)
 {
 	va_list	args;
-	int		i;
 	int		count;
 
-	i = 0;
 	count = 0;
+	if (!format)
+		return (-1);
 	va_start(args, format);
-	while (format[i])
+	while (count >= 0 && *format)
 	{
-		if (format[i] == '%')
+		if (*format == '%')
 		{
-			count += ft_conversion(format[i + 1], &args);
-			i++;
+			format++;
+			while (*format == ' ')
+				format++;
+			if (!*format)
+				count = -1;
+			else
+				count += ft_conversion(*format, &args);
 		}
 		else
-			count += ft_print_char(format[i]);
-		i++;
+			count += ft_print_char(*format);
+		format++;
 	}
 	va_end(args);
 	return (count);

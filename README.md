@@ -6,7 +6,7 @@
 
 The goal of this project is to recreate a simplified version of the standard C `printf()` function.
 
-The project introduces variadic functions in C and focuses on handling a variable number of arguments using `va_list`, `va_start`, `va_arg`, and `va_end`.
+This project focuses on understanding variadic functions, argument handling, recursion and different number systems in C.
 
 The implemented function has the following prototype:
 
@@ -28,37 +28,7 @@ int ft_printf(const char *format, ...);
 | `%X` | Prints a hexadecimal number in uppercase |
 | `%%` | Prints a percent sign |
 
-The function returns the total number of characters printed during successful output.
-
-## Implementation
-
-The format string is processed character by character.
-
-When a normal character is found, it is written directly to the standard output using `write()`.
-
-When a `%` character is found, the next character determines which conversion must be performed.
-
-Arguments are retrieved from the variadic argument list using `va_arg`.
-
-Numbers are printed using recursive functions. Decimal numbers are processed using division and modulo operations with base 10, while hexadecimal numbers use base 16.
-
-Pointer addresses are converted to `unsigned long` and printed in lowercase hexadecimal format with the `0x` prefix. A NULL pointer is printed as `(nil)`.
-
-Each helper function returns a character count, which is accumulated by `ft_printf()` to calculate the final return value.
-
-### Algorithm and Data Structure Choices
-
-The format string is processed sequentially because each character and conversion must be handled in the correct order. This approach keeps the implementation simple and avoids unnecessary processing.
-
-Recursion is used for decimal and hexadecimal numbers because it allows digits to be printed in the correct order without requiring an additional array or output buffer.
-
-The `va_list` type is used to access variable arguments sequentially. Its address is passed to the conversion function so that the original argument list can be advanced correctly.
-
-No additional data structures, such as linked lists or custom structures, are required because each argument is processed immediately.
-
-Separate helper functions are used for different conversions to keep the code modular, readable, and easy to maintain.
-
-Unlike the standard `printf()`, this implementation does not use standard I/O buffering and writes directly to the standard output using `write()`.
+The function returns the total number of bytes printed on successful output.
 
 ## Instructions
 
@@ -70,13 +40,9 @@ Compile the project using:
 make
 ```
 
-This creates the static library:
+This creates the static library `libftprintf.a`.
 
-```text
-libftprintf.a
-```
-
-The project is compiled using:
+The project is compiled using the following flags:
 
 ```text
 -Wall -Wextra -Werror
@@ -103,7 +69,7 @@ int main(void)
 {
     ft_printf("Hello %s!\n", "42");
     ft_printf("Number: %d\n", -42);
-    ft_printf("Hex: %x\n", 255);
+    ft_printf("Hex: %x\n", 255u);
     return (0);
 }
 ```
@@ -128,28 +94,129 @@ Number: -42
 Hex: ff
 ```
 
+## Implementation
+
+The format string is processed character by character using a pointer.
+
+Regular characters are written directly to the standard output using
+the `write()` function.
+
+When a '%' character is encountered, the pointer moves forward
+and skips any consecutive spaces. The following character is
+passed to `ft_conversion()` to determine which conversion
+should be performed.
+
+Arguments are retrieved from the variadic argument list using
+`va_arg` according to their expected types.
+
+Each conversion is handled by a separate helper function.
+The number of characters returned by these functions is added
+to a counter to calculate the final return value.
+
+### Additional Cases
+
+The implementation also handles several additional cases:
+
+- A NULL string is printed as `(null)`.
+- A NULL pointer is printed as `(nil)`.
+- A NULL format returns -1.
+- An incomplete conversion at the end of the format returns -1.
+- Unknown conversion characters are printed together with
+  the '%' character without consuming an argument.
+- Consecutive spaces following a '%' character are skipped.
+
+The handling of invalid formats is specific to this implementation
+and may differ from other implementations of printf.
+
+Bonus flags, field width and precision are not implemented.
+
+## Algorithm and Data Structure Choices
+
+### Format String Traversal
+
+The format string is traversed sequentially using a pointer.
+
+This approach was chosen because characters and conversions
+need to be processed in the order they appear.
+
+Moving the pointer directly allows the entire format string
+to be processed in a single pass without requiring an additional
+index variable or temporary buffer.
+
+### Variadic Arguments
+
+The `va_list` type is used to access a variable number of arguments.
+
+- `va_start` initializes the argument list.
+- `va_arg` retrieves the next argument according to its type.
+- `va_end` releases any resources associated with the argument list.
+
+The address of `va_list` is passed to `ft_conversion()` so that
+each conversion advances the same argument list.
+
+This ensures that arguments are retrieved in the correct order,
+even when multiple conversions appear consecutively.
+
+### Recursive Number Conversion
+
+Recursion is used to print decimal and hexadecimal numbers.
+
+Decimal numbers are processed using division and modulo
+operations with base 10. Hexadecimal numbers use base 16.
+
+For example, when printing 123, the function recursively
+processes 12 and then 1 before printing the remaining digits
+in the correct order.
+
+This approach allows numbers to be printed from left to right
+without requiring an additional array or dynamically allocated
+memory.
+
+### Pointer Conversion
+
+Pointer addresses are converted to `unsigned long` and printed
+in lowercase hexadecimal format with the `0x` prefix.
+
+A separate hexadecimal function is used for pointer addresses
+because they may require more storage than an unsigned integer
+on the target system.
+
+### Data Structures and Memory Management
+
+No additional data structures such as linked lists or custom
+structures are required because each argument is processed
+immediately.
+
+The implementation does not use dynamic memory allocation.
+
+Output is written directly to the standard output using `write()`
+without implementing an internal output buffer.
+
+Separate helper functions are used to keep the implementation
+readable and easy to maintain.
+
 ## Resources
 
 The following resources were used as references during the project:
 
 - The official 42 ft_printf subject
-- C documentation for variadic functions
-- Documentation for `stdarg.h`
-- Documentation for the `write()` system call
-- The C standard library `printf()` function for behavioral comparison
+- [printf manual](https://man7.org/linux/man-pages/man3/printf.3.html)
+- [stdarg manual](https://man7.org/linux/man-pages/man3/stdarg.3.html)
+- [write manual](https://man7.org/linux/man-pages/man2/write.2.html)
+- The standard C printf() function for behavioral comparison
 
 ### AI Usage
 
-AI tools were used as a learning and development aid during the project.
+ChatGPT was used during the development of this project to help
+me understand several concepts and review parts of my implementation.
 
-They were used to assist with:
+It was used for:
 
 - Understanding variadic functions and argument handling.
 - Understanding recursion and number conversions.
 - Understanding hexadecimal and pointer formatting.
+- Reviewing and improving format string traversal.
+- Handling incomplete and unknown conversion cases.
 - Reviewing the Makefile structure.
-- Identifying potential edge cases.
-- Reviewing the implementation and preparing test examples.
+- Preparing test cases and comparing return values.
 - Reviewing and improving the README documentation.
-
-The implementation was developed incrementally while testing individual conversions and comparing their behavior with the standard `printf()` function.
